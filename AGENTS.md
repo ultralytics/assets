@@ -32,7 +32,7 @@ pip install ultralytics-actions
 INPUTS_PYTHON=false ultralytics-actions-format # the bot's exact Prettier (Markdown/YAML) and codespell pass
 ```
 
-`.github/workflows/format.yml` runs `ultralytics/actions@main` on one `ubuntu-latest` job with `python: false`, `prettier: true`, `spelling: true` and `links: true` (Lychee checks every Markdown link); `.github/workflows/cla.yml` is the only other PR check.
+`.github/workflows/format.yml` runs `ultralytics/actions@main` on one `ubuntu-latest` job with `python: false`, `prettier: true`, `spelling: true` and `links: true` (Lychee checks every Markdown link); the other PR checks are `.github/workflows/cla.yml` and GitHub default-setup CodeQL (no workflow file).
 
 ## Conventions
 
