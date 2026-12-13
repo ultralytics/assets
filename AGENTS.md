@@ -1,7 +1,5 @@
 # AGENTS.md
 
-This file provides guidance to AI coding agents (Claude Code, etc.) when working with code in this repository. CLAUDE.md is a symlink to this file.
-
 ## Core Principles (CRITICAL)
 
 **Less is more. The simplest solution is the best solution.** The action hierarchy for every change: **Delete > Replace > Add**.
@@ -29,26 +27,22 @@ After opening a PR:
 ## Commands
 
 ```bash
-# No build or test suite exists — this repository contains only static assets and Markdown
-npx prettier --write --print-width 120 "**/*.md" "**/*.yml" # approximates the prettier step in format.yml
-uvx codespell                                               # spell-check (format.yml, spelling: true)
+# No build or test suite: this repository holds only static assets and Markdown
+pip install ultralytics-actions
+INPUTS_PYTHON=false ultralytics-actions-format # the bot's exact Prettier (Markdown/YAML) and codespell pass
 ```
 
-`.github/workflows/format.yml` is the formatting source of truth: a single `ubuntu-latest` job (no matrix) running `ultralytics/actions@main` with `python: false` (no Python files) and `links: false`. PRs also get a GitHub default-setup CodeQL check (no workflow file in the repo).
-
-## Architecture
-
-This repository hosts the shared static assets for the Ultralytics ecosystem — there is no source code. It serves two roles:
-
-- **Committed files on `main`** (logos, banners, docs images, social icons) are consumed by external sites and repos via `https://raw.githubusercontent.com/ultralytics/assets/main/...` URLs. Published paths are a stable public API: renaming, moving, or deleting a file breaks every external reference to it, so treat such changes as breaking.
-- **GitHub Releases** host the pretrained model weights (`.pt`) and dataset archives that Ultralytics libraries auto-download when a requested file is not found locally (e.g. release `v8.4.0` for YOLO26). These binaries live in release assets, never in the repo tree.
-
-Releases are cut manually via `.github/workflows/tag.yml` (`workflow_dispatch` only), hard-gated to `github.repository == 'ultralytics/assets' && github.actor == 'glenn-jocher'`; it pushes the tag and generates release notes with `ultralytics-actions-summarize-release`.
+`.github/workflows/format.yml` runs `ultralytics/actions@main` on one `ubuntu-latest` job with `python: false`, `prettier: true`, `spelling: true` and `links: true` (Lychee checks every Markdown link); `.github/workflows/cla.yml` is the only other PR check.
 
 ## Conventions
 
-- Ultralytics Actions adds AGPL-3.0 license headers to workflow/YAML files automatically — don't add or revert them manually.
-- Prettier (Markdown/YAML/JSON/CSS) and codespell run on every PR via `format.yml`; expect an auto-format commit pushed to your branch.
-- `README.md` and `README.zh-CN.md` must stay in sync — apply any README change to both.
-- Release tags (e.g. `v8.4.0`) track `ultralytics` package minor versions; there is no version file in this repo to bump.
-- Binary assets are committed directly; prefer compressed formats already in use (`.avif` for docs images, `.svg` for logos).
+- `README.md` and `README.zh-CN.md` must stay in sync: apply every factual README change to both.
+- Release tags (e.g. `v8.4.0`) track `ultralytics` package minor versions; there is no version file to bump.
+- Ultralytics Actions adds AGPL-3.0 license headers to YAML files automatically; don't add or revert them manually.
+- Prefer the compressed formats already in use: `.avif` for docs images, `.svg` for logos.
+
+## Pitfalls
+
+- Files on `main` are served to external sites, docs and repos via `https://raw.githubusercontent.com/ultralytics/assets/main/...` (and `github.com/ultralytics/assets/raw/main/...`). Published paths are a stable public API: renaming, moving or deleting a file breaks every external reference, so treat it as breaking.
+- Model weights (`.pt`) and dataset archives live in GitHub Release assets, never in the tree. `ultralytics` auto-downloads them from a pinned release (`attempt_download_asset` defaults to `v8.4.0`, the YOLO26 release).
+- Releases are cut only via `.github/workflows/tag.yml` (`workflow_dispatch`, gated to `github.repository == 'ultralytics/assets' && github.actor == 'glenn-jocher'`); it pushes the tag and writes notes with `ultralytics-actions-summarize-release`.
